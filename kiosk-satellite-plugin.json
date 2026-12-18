@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "forecast-chart",
+  "name": "Forecast Chart",
+  "version": "1.0.0",
+  "minAndroidSdk": 24,
+  "minAppVersion": "2026.12.3",
+  "description": "Native weather forecast card for Kiosk Satellite with a current-conditions header, smooth 3-7 day high/low temperature curves, precipitation bars, and an optional sky gradient background. No code.",
+  "author": "H13",
+  "license": "MIT",
+  "capabilities": [
+    "dashboard.card"
+  ],
+  "settings": [],
+  "dashboard": {
+    "cards": [
+      {
+        "key": "forecast-chart",
+        "name": "Forecast Chart",
+        "description": "Current weather header with smooth high/low temperature curves and precipitation bars.",
+        "icon": "mdi:weather-partly-cloudy",
+        "group": "information",
+        "template": "cards/forecast-chart.json",
+        "size": {
+          "columns": 6,
+          "rows": 4
+        },
+        "settings": [
+          {
+            "key": "entity",
+            "type": "entity",
+            "name": "Weather",
+            "domains": [
+              "weather"
+            ]
+          },
+          {
+            "key": "name",
+            "type": "text",
+            "name": "Location name",
+            "placeholder": "From the weather entity"
+          },
+          {
+            "key": "temperature_entity",
+            "type": "entity",
+            "name": "Temperature sensor (optional)",
+            "domains": [
+              "sensor"
+            ]
+          },
+          {
+            "key": "humidity_entity",
+            "type": "entity",
+            "name": "Humidity sensor (optional)",
+            "domains": [
+              "sensor"
+            ]
+          },
+          {
+            "key": "days",
+            "type": "number",
+            "name": "Forecast days",
+            "min": 3,
+            "max": 7,
+            "step": 1,
+            "default": 7
+          },
+          {
+            "key": "sky_background",
+            "type": "switch",
+            "name": "Weather sky background",
+            "default": true
+          }
+        ]
+      }
+    ]
+  }
+}
