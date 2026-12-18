@@ -75,28 +75,61 @@
           "type": "circle",
           "visible": "=cond == 'sunny' || cond == 'partlycloudy'",
           "cx": "=box.w * 0.64",
-          "cy": "=-10",
-          "r": 58,
-          "fill": "#fff2b238",
-          "blur": 32
+          "cy": -10,
+          "r": 110,
+          "fill": {
+            "gradient": {
+              "type": "radial",
+              "cx": "=box.w * 0.64",
+              "cy": -10,
+              "r": 110,
+              "colors": [
+                "#fff2b238",
+                "#fff2b214",
+                "#fff2b200"
+              ]
+            }
+          }
         },
         {
           "type": "circle",
           "visible": "=cond == 'partlycloudy' || cond == 'cloudy' || cond == 'fog' || cond == 'rainy' || cond == 'pouring'",
           "cx": "=box.w * 0.72",
           "cy": 16,
-          "r": 64,
-          "fill": "=cond == 'rainy' || cond == 'pouring' ? '#7a9ab822' : '#d8ecff26'",
-          "blur": 34
+          "r": 120,
+          "fill": {
+            "gradient": {
+              "type": "radial",
+              "cx": "=box.w * 0.72",
+              "cy": 16,
+              "r": 120,
+              "colors": [
+                "=cond == 'rainy' || cond == 'pouring' ? '#7a9ab822' : '#d8ecff26'",
+                "=cond == 'rainy' || cond == 'pouring' ? '#7a9ab80c' : '#d8ecff0e'",
+                "#00000000"
+              ]
+            }
+          }
         },
         {
           "type": "circle",
           "visible": "=cond == 'partlycloudy' || cond == 'cloudy' || cond == 'fog'",
           "cx": "=box.w * 0.24",
           "cy": 12,
-          "r": 54,
-          "fill": "#d8ecff1e",
-          "blur": 30
+          "r": 100,
+          "fill": {
+            "gradient": {
+              "type": "radial",
+              "cx": "=box.w * 0.24",
+              "cy": 12,
+              "r": 100,
+              "colors": [
+                "#d8ecff1e",
+                "#d8ecff0a",
+                "#00000000"
+              ]
+            }
+          }
         }
       ]
     },
@@ -277,10 +310,9 @@
                 "visible": "=len(days) >= 2",
                 "smooth": true,
                 "points": "=slice([[box.w * 0.5 / n, y_top + (t_max - t0) / t_span * (box.h - y_top - y_bot_off)], [box.w * 1.5 / n, y_top + (t_max - t1) / t_span * (box.h - y_top - y_bot_off)], [box.w * 2.5 / n, y_top + (t_max - t2) / t_span * (box.h - y_top - y_bot_off)], [box.w * 3.5 / n, y_top + (t_max - t3) / t_span * (box.h - y_top - y_bot_off)], [box.w * 4.5 / n, y_top + (t_max - t4) / t_span * (box.h - y_top - y_bot_off)], [box.w * 5.5 / n, y_top + (t_max - t5) / t_span * (box.h - y_top - y_bot_off)], [box.w * 6.5 / n, y_top + (t_max - t6) / t_span * (box.h - y_top - y_bot_off)]], 0, n)",
-                "stroke": "#d4e85c48",
-                "width": 5.0,
-                "cap": "round",
-                "blur": 4
+                "stroke": "#d4e85c26",
+                "width": 6.5,
+                "cap": "round"
               },
               {
                 "type": "poly",
