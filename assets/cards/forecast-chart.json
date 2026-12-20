@@ -9,6 +9,16 @@
     "hum_src": "=(config.humidity_entity != null && config.humidity_entity != '') ? state(config.humidity_entity) : entity.attributes.humidity",
     "hum_val": "=hum_src != null ? round(num(hum_src)) : null",
     "use_sky": "=config.sky_background ?? true",
+    "use_anim": "=use_sky && (config.animated_background ?? true)",
+    "is_sun": "=cond == 'sunny' || cond == 'partlycloudy'",
+    "is_cloud": "=cond == 'partlycloudy' || cond == 'cloudy' || cond == 'fog' || cond == 'rainy' || cond == 'pouring' || cond == 'lightning-rainy' || cond == 'lightning' || cond == 'snowy' || cond == 'snowy-rainy' || cond == 'hail' || cond == 'windy' || cond == 'windy-variant'",
+    "is_rain": "=cond == 'rainy' || cond == 'pouring' || cond == 'lightning-rainy' || cond == 'snowy-rainy' || cond == 'hail'",
+    "is_heavy_rain": "=cond == 'pouring' || cond == 'lightning-rainy'",
+    "is_storm": "=cond == 'lightning' || cond == 'lightning-rainy'",
+    "is_snow": "=cond == 'snowy' || cond == 'snowy-rainy'",
+    "is_night": "=cond == 'clear-night'",
+    "is_fog": "=cond == 'fog'",
+    "is_wind": "=cond == 'windy' || cond == 'windy-variant'",
     "fc": "=forecast ?? []",
     "days": "=slice(fc, 0, clamp(config.days ?? 7, 3, 7))",
     "n": "=max(1, len(days))",
@@ -53,9 +63,9 @@
           "begin": "top",
           "end": "bottom",
           "colors": [
-            "=!use_sky ? '#121621' : cond == 'clear-night' ? '#0c182e' : (cond == 'rainy' || cond == 'pouring' || cond == 'lightning-rainy' || cond == 'lightning') ? '#152b42' : (cond == 'cloudy' || cond == 'fog') ? '#1c3248' : '#144c7a'",
-            "=!use_sky ? '#10141f' : cond == 'clear-night' ? '#081020' : (cond == 'rainy' || cond == 'pouring' || cond == 'lightning-rainy' || cond == 'lightning') ? '#0c1b2c' : (cond == 'cloudy' || cond == 'fog') ? '#102030' : '#0d3254'",
-            "=!use_sky ? '#0e121c' : '#091b30'"
+            "=!use_sky ? '#121621' : is_night ? '#0b152a' : is_storm ? '#141d2e' : (cond == 'rainy' || cond == 'pouring' || cond == 'snowy-rainy' || cond == 'hail') ? '#152b42' : (cond == 'cloudy' || cond == 'fog') ? '#1c3248' : is_snow ? '#21384f' : '#144c7a'",
+            "=!use_sky ? '#10141f' : is_night ? '#070f1d' : is_storm ? '#0b1220' : (cond == 'rainy' || cond == 'pouring' || cond == 'snowy-rainy' || cond == 'hail') ? '#0c1b2c' : (cond == 'cloudy' || cond == 'fog') ? '#102030' : is_snow ? '#122436' : '#0d3254'",
+            "=!use_sky ? '#0e121c' : is_night ? '#050914' : '#091b30'"
           ],
           "stops": [0, 0.45, 1]
         }
@@ -70,22 +80,83 @@
         "right": 0,
         "bottom": 0
       },
+      "channels": {
+        "sun_pulse": {
+          "wave": true,
+          "min": 0.78,
+          "max": 1.0,
+          "period": 6500,
+          "while": "=use_anim && is_sun"
+        },
+        "sun_rot": {
+          "from": 0,
+          "to": 360,
+          "period": 55000,
+          "while": "=use_anim && is_sun"
+        },
+        "cloud_drift": {
+          "wave": true,
+          "min": -26,
+          "max": 26,
+          "period": 22000,
+          "while": "=use_anim && is_cloud"
+        },
+        "rain": {
+          "from": 0,
+          "to": 1,
+          "period": "=is_heavy_rain ? 850 : 1250",
+          "while": "=use_anim && is_rain"
+        },
+        "flash": {
+          "from": 0,
+          "to": 1,
+          "period": 5200,
+          "while": "=use_anim && is_storm"
+        },
+        "snow": {
+          "from": 0,
+          "to": 1,
+          "period": 4800,
+          "while": "=use_anim && is_snow"
+        },
+        "twinkle": {
+          "wave": true,
+          "min": 0.25,
+          "max": 0.95,
+          "period": 3600,
+          "while": "=use_anim && is_night"
+        },
+        "fog_drift": {
+          "wave": true,
+          "min": -32,
+          "max": 32,
+          "period": 18000,
+          "while": "=use_anim && is_fog"
+        },
+        "wind": {
+          "from": 0,
+          "to": 1,
+          "period": 2600,
+          "while": "=use_anim && is_wind"
+        }
+      },
       "ops": [
         {
           "type": "circle",
-          "visible": "=cond == 'sunny' || cond == 'partlycloudy'",
-          "cx": "=box.w * 0.64",
+          "visible": "=is_sun",
+          "opacity": "=use_anim ? anim.sun_pulse : 1",
+          "cx": "=box.w * 0.66",
           "cy": -10,
-          "r": 110,
+          "r": 122,
           "fill": {
             "gradient": {
               "type": "radial",
-              "cx": "=box.w * 0.64",
+              "cx": "=box.w * 0.66",
               "cy": -10,
-              "r": 110,
+              "r": 122,
               "colors": [
-                "#fff2b238",
-                "#fff2b214",
+                "#fff2b242",
+                "#fff2b218",
                 "#fff2b200"
               ],
               "stops": [0, 0.5, 1]
@@ -93,20 +164,88 @@
           }
         },
         {
+          "type": "group",
+          "visible": "=is_sun && use_anim",
+          "translate": ["=box.w * 0.66", -10],
+          "rotate": "=anim.sun_rot",
+          "ops": [
+            {
+              "type": "repeat",
+              "items": [0, 60, 120, 180, 240, 300],
+              "as": "deg",
+              "ops": [
+                {
+                  "type": "group",
+                  "rotate": "=deg",
+                  "ops": [
+                    {
+                      "type": "line",
+                      "x1": 24,
+                      "y1": 0,
+                      "x2": 135,
+                      "y2": 0,
+                      "stroke": "#fff2b214",
+                      "width": 14,
+                      "cap": "round"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
           "type": "circle",
-          "visible": "=cond == 'partlycloudy' || cond == 'cloudy' || cond == 'fog' || cond == 'rainy' || cond == 'pouring'",
-          "cx": "=box.w * 0.72",
+          "visible": "=is_night",
+          "cx": "=box.w * 0.78",
+          "cy": 16,
+          "r": 92,
+          "fill": {
+            "gradient": {
+              "type": "radial",
+              "cx": "=box.w * 0.78",
+              "cy": 16,
+              "r": 92,
+              "colors": [
+                "#b8d4ff28",
+                "#b8d4ff0d",
+                "#00000000"
+              ],
+              "stops": [0, 0.5, 1]
+            }
+          }
+        },
+        {
+          "type": "repeat",
+          "visible": "=is_night",
+          "items": [0.08, 0.16, 0.25, 0.34, 0.44, 0.53, 0.62, 0.71, 0.82, 0.91],
+          "as": "sx",
+          "ops": [
+            {
+              "type": "circle",
+              "cx": "=box.w * sx",
+              "cy": "=10 + ((index * 37) % 44) * 0.9",
+              "r": "=index % 3 == 0 ? 1.8 : 1.2",
+              "opacity": "=use_anim ? (index % 2 == 0 ? anim.twinkle : (1.2 - anim.twinkle)) : 0.75",
+              "fill": "#e4efff"
+            }
+          ]
+        },
+        {
+          "type": "circle",
+          "visible": "=is_cloud",
+          "cx": "=box.w * 0.72 + (use_anim ? anim.cloud_drift : 0)",
           "cy": 16,
           "r": 120,
           "fill": {
             "gradient": {
               "type": "radial",
-              "cx": "=box.w * 0.72",
+              "cx": "=box.w * 0.72 + (use_anim ? anim.cloud_drift : 0)",
               "cy": 16,
               "r": 120,
               "colors": [
-                "=cond == 'rainy' || cond == 'pouring' ? '#7a9ab822' : '#d8ecff26'",
-                "=cond == 'rainy' || cond == 'pouring' ? '#7a9ab80c' : '#d8ecff0e'",
+                "=(is_rain || is_storm) ? '#7a9ab826' : '#d8ecff26'",
+                "=(is_rain || is_storm) ? '#7a9ab80c' : '#d8ecff0e'",
                 "#00000000"
               ],
               "stops": [0, 0.5, 1]
@@ -115,24 +254,129 @@
         },
         {
           "type": "circle",
-          "visible": "=cond == 'partlycloudy' || cond == 'cloudy' || cond == 'fog'",
-          "cx": "=box.w * 0.24",
+          "visible": "=is_cloud",
+          "cx": "=box.w * 0.24 - (use_anim ? anim.cloud_drift * 0.8 : 0)",
           "cy": 12,
           "r": 100,
           "fill": {
             "gradient": {
               "type": "radial",
-              "cx": "=box.w * 0.24",
+              "cx": "=box.w * 0.24 - (use_anim ? anim.cloud_drift * 0.8 : 0)",
               "cy": 12,
               "r": 100,
               "colors": [
-                "#d8ecff1e",
-                "#d8ecff0a",
+                "=(is_rain || is_storm) ? '#6886a420' : '#d8ecff1e'",
+                "=(is_rain || is_storm) ? '#6886a40a' : '#d8ecff0a'",
                 "#00000000"
               ],
               "stops": [0, 0.5, 1]
             }
           }
+        },
+        {
+          "type": "repeat",
+          "visible": "=is_fog",
+          "items": [0.22, 0.44],
+          "as": "fy",
+          "ops": [
+            {
+              "type": "rect",
+              "x": "=-40 + (index == 0 ? 1 : -1) * (use_anim ? anim.fog_drift : 0)",
+              "y": "=box.h * fy",
+              "w": "=box.w + 80",
+              "h": 28,
+              "r": 14,
+              "fill": {
+                "gradient": {
+                  "type": "linear",
+                  "x1": 0,
+                  "y1": "=box.h * fy",
+                  "x2": 0,
+                  "y2": "=box.h * fy + 28",
+                  "colors": [
+                    "#c8dced00",
+                    "#c8dced1e",
+                    "#c8dced00"
+                  ],
+                  "stops": [0, 0.5, 1]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "repeat",
+          "visible": "=is_wind",
+          "items": [0.16, 0.28, 0.4, 0.52],
+          "as": "wy",
+          "ops": [
+            {
+              "type": "line",
+              "x1": "=((use_anim ? (anim.wind + index * 0.27) % 1 : (0.18 + index * 0.2)) * (box.w + 140)) - 110",
+              "y1": "=box.h * wy",
+              "x2": "=((use_anim ? (anim.wind + index * 0.27) % 1 : (0.18 + index * 0.2)) * (box.w + 140)) - 42",
+              "y2": "=box.h * wy",
+              "stroke": "#d8ecff32",
+              "width": "=index % 2 == 0 ? 1.8 : 1.2",
+              "cap": "round"
+            }
+          ]
+        },
+        {
+          "type": "repeat",
+          "visible": "=is_rain",
+          "items": [0.05, 0.13, 0.21, 0.29, 0.37, 0.45, 0.53, 0.61, 0.69, 0.77, 0.85, 0.93],
+          "as": "rx",
+          "ops": [
+            {
+              "type": "line",
+              "x1": "=box.w * rx + 6",
+              "y1": "=((use_anim ? (anim.rain + (index * 0.29)) % 1 : (index * 0.19) % 1) * (box.h + 40)) - 25",
+              "x2": "=box.w * rx",
+              "y2": "=((use_anim ? (anim.rain + (index * 0.29)) % 1 : (index * 0.19) % 1) * (box.h + 40)) - 9",
+              "stroke": "=is_heavy_rain ? '#8cd0ff4c' : '#8cd0ff38'",
+              "width": "=is_heavy_rain ? 1.5 : 1.2",
+              "cap": "round"
+            }
+          ]
+        },
+        {
+          "type": "repeat",
+          "visible": "=is_snow",
+          "items": [0.06, 0.14, 0.22, 0.3, 0.38, 0.46, 0.54, 0.62, 0.7, 0.78, 0.86, 0.94],
+          "as": "sx",
+          "ops": [
+            {
+              "type": "circle",
+              "cx": "=box.w * sx + (use_anim ? sin((anim.snow * 360) + index * 55) * 10 : 0)",
+              "cy": "=((use_anim ? (anim.snow + (index * 0.31)) % 1 : (index * 0.23) % 1) * (box.h + 24)) - 12",
+              "r": "=index % 3 == 0 ? 2.4 : 1.6",
+              "opacity": "=index % 2 == 0 ? 0.55 : 0.38",
+              "fill": "#edf6ff"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "visible": "=is_storm && use_anim && ((anim.flash > 0.10 && anim.flash < 0.135) || (anim.flash > 0.165 && anim.flash < 0.195))",
+          "x": 0,
+          "y": 0,
+          "w": "=box.w",
+          "h": "=box.h",
+          "fill": "#dceeff24"
+        },
+        {
+          "type": "poly",
+          "visible": "=is_storm && use_anim && ((anim.flash > 0.10 && anim.flash < 0.14) || (anim.flash > 0.165 && anim.flash < 0.20))",
+          "points": [
+            ["=box.w * 0.74", 4],
+            ["=box.w * 0.70", 36],
+            ["=box.w * 0.735", 36],
+            ["=box.w * 0.685", 74]
+          ],
+          "stroke": "#fff4b8b8",
+          "width": 2.2,
+          "cap": "round"
         }
       ]
     },
